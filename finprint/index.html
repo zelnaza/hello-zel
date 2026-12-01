@@ -721,7 +721,7 @@ function fHome(){
    <div class="hrow"><h3>Your badges <span class="cnt">${got.length}</span></h3><button type="button" class="link" data-a="fv" data-v="badges">See all ›</button></div>
    <div class="bstrip">${got.map(b=>`<div class="badge">${b.m}<b>${esc(b.n)}</b><small>${esc(b.d)}</small></div>`).join('')}</div>
    <div class="hrow" style="margin-top:22px"><div><h3>Your sightings</h3><p class="sub">${plural(rs.length,'sighting')} · ${sp.size} species${alive?` · ${alive} released alive`:''}</p></div></div>
-   <div class="lib">${rs.map(r=>{const s=spOf(r.sp);return `<div class="logc"><div class="art">${r.photos[0]?.u?`<img src="${r.photos[0].u}" alt="">`:shark(s)}</div><div class="lt"><b>${esc(s.n)}</b><span class="meta">${fmtD(r.t)} · ${r.len} cm</span>${rarChip(s)}</div></div>`}).join('')}</div>`;
+   <div class="lib">${rs.map(r=>{const s=spOf(r.sp);return `<div class="logc"><div class="art">${r.photos[0]?.u?`<img src="${r.photos[0].u}" alt="">`:shark(s)}</div><div class="lt"><b>${esc(s.n)}</b><span class="meta">${fmtD(r.t)}${r.len!==''&&r.len!=null?' · '+r.len+' cm':''}</span>${rarChip(s)}</div></div>`}).join('')}</div>`;
 }
 function fInbox(){const rs=mine().filter(r=>r.msgs.length).sort((a,b)=>(b.needs-a.needs)||(b.msgs.at(-1).t-a.msgs.at(-1).t));
   if(!rs.length)return `<div class="card" style="text-align:center"><h3>No messages yet</h3><p class="mute">If the shark team has a question about one of your reports, it will appear here.</p></div>`;
@@ -780,10 +780,11 @@ function fReport(){
     ${sel?`<div class="card selc"><div class="row" style="justify-content:space-between"><b>${esc(sel.n)}</b>${rPill(sel)}</div><div class="sm mute"><i>${esc(sel.lat)}</i>${sel.iucn?` · ${esc(sel.iucn)} (IUCN)`:''}</div>${sel.prot?`<p class="hint w" style="margin:6px 0 0">${esc(sel.prot)}</p>`:''}</div>`:''}
     <p class="hint" id="spnone" hidden>No shark matches that. Try another name, or pick Not sure.</p>
     <div class="spgrid">${[UNK,...spSorted()].map(s=>spCard(s,{pick:1,sel:d.sp==s.id})).join('')}</div>`}
-  if(d.step==2){const s=spOf(d.sp),L=+d.len,W=+d.kg;ok=d.len!==''&&L>0&&d.sex&&d.fate;
+  if(d.step==2){const s=spOf(d.sp),L=+d.len,W=+d.kg;ok=true;
     const lw='';
     const ww='';
     body=`
+    <p class="hint" style="margin:0 0 14px">Every field here is optional. Fill in what you can.</p>
     <label class="field"><span>Length, nose to tail tip</span><div class="unit"><input class="inp" id="f-len" data-f="len" type="number" inputmode="decimal" min="0" value="${esc(d.len)}" placeholder="e.g. ${s.len[0]||60}"><b>cm</b></div>${s.len[1]?`<span class="hint">Typical ${esc(s.n.toLowerCase())}: ${s.len[0]}–${s.len[1]} cm</span>`:''}<span id="w-len">${lw}</span></label>
     <label class="field"><span>Weight</span><div class="unit"><input class="inp" id="f-kg" data-f="kg" type="number" inputmode="decimal" min="0" step="0.1" value="${esc(d.kg)}" placeholder="e.g. ${s.kg[0]||1.5}"><b>kg</b></div><span class="hint">Leave blank if you could not weigh it safely.</span><span id="w-kg">${ww}</span></label>
     <div class="field"><span>Sex</span><div class="seg">${[['F','Female'],['M','Male'],['U','Not sure']].map(([k,l])=>`<button type="button" data-a="set" data-k="sex" data-v="${k}" aria-pressed="${d.sex==k}">${l}</button>`).join('')}</div><span class="hint">Males have two claspers beside the fins under the belly.</span></div>
@@ -801,7 +802,7 @@ function fReport(){
     <label class="field"><span>Notes</span><textarea class="inp" rows="4" data-f="notes" id="f-notes" placeholder="Anything else: bait, depth, tags, other sharks nearby…">${esc(d.notes)}</textarea></label>`}
   if(d.step==4){const s=spOf(d.sp);
     body=`<div class="card">${shark(s)}<dl class="sum">
-     <dt>Species</dt><dd>${esc(s.n)}</dd><dt>Length</dt><dd>${esc(d.len)} cm</dd><dt>Weight</dt><dd>${d.kg?esc(d.kg)+' kg':'Not weighed'}</dd><dt>Sex</dt><dd>${{F:'Female',M:'Male',U:'Not sure'}[d.sex]}</dd><dt>Outcome</dt><dd>${d.fate=='alive'?'Released alive':'Dead'}</dd>
+     <dt>Species</dt><dd>${esc(s.n)}</dd><dt>Length</dt><dd>${d.len!==''?esc(d.len)+' cm':'Not measured'}</dd><dt>Weight</dt><dd>${d.kg?esc(d.kg)+' kg':'Not weighed'}</dd><dt>Sex</dt><dd>${{F:'Female',M:'Male',U:'Not sure'}[d.sex]||'Not recorded'}</dd><dt>Outcome</dt><dd>${d.fate=='alive'?'Released alive':d.fate=='dead'?'Dead':'Not recorded'}</dd>
      <dt>When</dt><dd>${fmtD(d.dt)}, ${fmtT(d.dt)}</dd><dt>Where</dt><dd>${d.prec?`Within ${d.prec} km`:'Exact pin'}</dd><dt>Photos</dt><dd>${d.photos.length||'None'}</dd>${d.notes?`<dt>Notes</dt><dd style="font-weight:400">${esc(d.notes)}</dd>`:''}</dl></div>
      ${S.online?'':'<div class="note"><b>No signal right now.</b> Your report is saved on this phone and sends itself when you are back in signal.</div>'}`}
   const last=d.step==4;
@@ -851,8 +852,8 @@ function liveView(role){
   <div class="lgd">${Object.keys(RAR).map(k=>`<span style="color:${RCOL[k]}"><i></i><span style="color:var(--ink)">${RAR[k]}</span></span>`).join('')}</div>
   <p class="hint" style="margin:6px 0 0">${staff?'Staff see each report as the fisher shared it: exact pins as dots, areas as circles.':'To protect fishing grounds, every report shows as an area of at least 10 km.'}</p></div>
   <div class="card"><h3 style="margin-bottom:10px">Reports by species</h3><div class="bars">${cnt.map(({s,c})=>`<span>${esc(s.n)}</span><span class="tr" style="color:${RCOL[s.r]}"><i style="width:${c/mx*100}%"></i></span><span class="v">${c}</span>`).join('')}</div></div>
-  ${role=='fisher'?`<div class="card"><h3 style="margin-bottom:10px">Latest records</h3><div class="list">${rows.slice(0,12).map(r=>{const s=spOf(r.sp);return `<div class="item">${shark(s)}<div><b>${esc(s.n)}</b><span class="sm mute">${fmtD(r.t)} · ${r.len} cm · ${r.fate=='alive'?'released alive':'dead'} · ${Math.max(10,r.prec)} km area</span></div>${r.by==ME?'<span class="chip st-approved">You</span>':rarChip(s)}</div>`}).join('')}</div><p class="hint">Showing the latest 12 of ${rows.length}. Fisher names are hidden outside the staff team.</p></div>`:`<div class="card"><h3 style="margin-bottom:6px">Latest records</h3><div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Species</th><th>Length</th><th>Weight</th><th>Sex</th><th>Outcome</th><th>Location</th><th>Reported by</th></tr></thead><tbody>
-  ${rows.slice(0,staff?60:25).map(r=>`<tr><td class="n" data-l="Date">${fmtD(r.t)}</td><td data-l="Species">${esc(spOf(r.sp).n)}</td><td class="n" data-l="Length">${r.len} cm</td><td class="n" data-l="Weight">${r.kg!==''&&r.kg!=null?r.kg+' kg':'–'}</td><td data-l="Sex">${{F:'F',M:'M',U:'?'}[r.sex]||'?'}</td><td data-l="Outcome">${r.fate=='alive'?'Alive':'Dead'}</td><td data-l="Location">${staff?(r.prec?`${r.prec} km area`:`${r.loc.lat.toFixed(2)}, ${r.loc.lng.toFixed(2)}`):`${Math.max(10,r.prec)} km area`}</td><td data-l="Reported by">${who(r)}</td></tr>`).join('')}</tbody></table></div>
+  ${role=='fisher'?`<div class="card"><h3 style="margin-bottom:10px">Latest records</h3><div class="list">${rows.slice(0,12).map(r=>{const s=spOf(r.sp);return `<div class="item">${shark(s)}<div><b>${esc(s.n)}</b><span class="sm mute">${fmtD(r.t)}${r.len!==''&&r.len!=null?' · '+r.len+' cm':''} · ${r.fate=='alive'?'released alive':'dead'} · ${Math.max(10,r.prec)} km area</span></div>${r.by==ME?'<span class="chip st-approved">You</span>':rarChip(s)}</div>`}).join('')}</div><p class="hint">Showing the latest 12 of ${rows.length}. Fisher names are hidden outside the staff team.</p></div>`:`<div class="card"><h3 style="margin-bottom:6px">Latest records</h3><div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Species</th><th>Length</th><th>Weight</th><th>Sex</th><th>Outcome</th><th>Location</th><th>Reported by</th></tr></thead><tbody>
+  ${rows.slice(0,staff?60:25).map(r=>`<tr><td class="n" data-l="Date">${fmtD(r.t)}</td><td data-l="Species">${esc(spOf(r.sp).n)}</td><td class="n" data-l="Length">${r.len!==''&&r.len!=null?r.len+' cm':'–'}</td><td class="n" data-l="Weight">${r.kg!==''&&r.kg!=null?r.kg+' kg':'–'}</td><td data-l="Sex">${{F:'F',M:'M',U:'?'}[r.sex]||'?'}</td><td data-l="Outcome">${r.fate=='alive'?'Alive':'Dead'}</td><td data-l="Location">${staff?(r.prec?`${r.prec} km area`:`${r.loc.lat.toFixed(2)}, ${r.loc.lng.toFixed(2)}`):`${Math.max(10,r.prec)} km area`}</td><td data-l="Reported by">${who(r)}</td></tr>`).join('')}</tbody></table></div>
   <p class="hint">${rows.length>(staff?60:25)?`Showing the latest ${staff?60:25} of ${rows.length}.`:''} ${staff?'':'Fisher names are hidden outside the staff team.'}</p></div>`}`;
 }
 function mountLive(role){const el=document.getElementById('livemap');if(!el)return;el.style.height='380px';
@@ -864,7 +865,7 @@ function mountLive(role){const el=document.getElementById('livemap');if(!el)retu
 /* ---------- staff ---------- */
 function flags(r){const s=spOf(r.sp),f=[];
   if(r.sp=='unknown')f.push('Species not chosen. Identify it from the photos before approving.');
-  if(s.len[1]&&(r.len>s.len[1]*1.35||r.len<s.len[0]*.4))f.push(`Length ${r.len} cm is outside the usual ${s.len[0]}–${s.len[1]} cm for this species.`);
+  if(s.len[1]&&r.len!==''&&r.len!=null&&(r.len>s.len[1]*1.35||r.len<s.len[0]*.4))f.push(`Length ${r.len} cm is outside the usual ${s.len[0]}–${s.len[1]} cm for this species.`);
   if(s.kg[1]&&r.kg!==''&&r.kg!=null&&(r.kg>s.kg[1]*1.6||r.kg<s.kg[0]*.25))f.push(`Weight ${r.kg} kg is unusual for this species (about ${s.kg[0]}–${s.kg[1]} kg). Possibly a typo or pounds.`);
   if(s.r=='vrare')f.push(`${s.n} is very rare here. Worth confirming with photos.`);
   if(s.prot)f.push(s.prot);
@@ -1034,7 +1035,7 @@ const A={
   cancel:()=>{S.draft=null;S.fv='home';render();scrollTo(0,0)},
   rmph:v=>{S.draft.photos.splice(+v,1);render()},
   send:()=>{const d=S.draft,before=new Set(badges(ME).all);const loc=d.prec?fuzz(d.loc,d.prec):{lat:+d.loc.lat.toFixed(5),lng:+d.loc.lng.toFixed(5)};
-    const r={id:'r'+(++D.nextId),by:ME,sp:d.sp,len:+d.len,kg:d.kg===''?'':+d.kg,sex:d.sex,fate:d.fate,t:new Date(d.dt).getTime()||Date.now(),loc,prec:d.prec,photos:d.photos.map(p=>({u:p.u})),notes:d.notes.trim(),st:S.online?'pending':'queued',src:'app',msgs:[],log:[],off:!S.online,sent:Date.now()};
+    const r={id:'r'+(++D.nextId),by:ME,sp:d.sp,len:d.len===''?'':+d.len,kg:d.kg===''?'':+d.kg,sex:d.sex,fate:d.fate,t:new Date(d.dt).getTime()||Date.now(),loc,prec:d.prec,photos:d.photos.map(p=>({u:p.u})),notes:d.notes.trim(),st:S.online?'pending':'queued',src:'app',msgs:[],log:[],off:!S.online,sent:Date.now()};
     D.reports.push(r);const after=badges(ME);r.newB=[...after.B,...after.spB].filter(b=>b.got&&!before.has(b.id));S.last=r;S.draft=null;S.fv='done';save();render();scrollTo(0,0)},
   freply:v=>{const i=document.getElementById('rep-'+v),x=i.value.trim();if(!x)return;const r=D.reports.find(q=>q.id==v);r.msgs.push({f:'fisher',x,t:Date.now()});r.needs=false;save();toast('Reply sent to the shark team');render()},
   sv:v=>{S.sv=v;S.confirm=null;render();scrollTo(0,0)},
@@ -1052,7 +1053,7 @@ const A={
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=A[b.dataset.a];if(f){e.preventDefault();f(b.dataset.v,b)}});
 document.addEventListener('input',e=>{const t=e.target;if(t.id=='spq'){S.spq=t.value;spFilter();return}
   if(t.dataset.f&&S.draft){S.draft[t.dataset.f]=t.value;const d=S.draft,nb=document.getElementById('nextbtn');
-    if(d.step==2&&nb){nb.disabled=!(d.len!==''&&+d.len>0&&d.sex&&d.fate);const s=spOf(d.sp),L=+d.len,W=+d.kg;
+    if(d.step==2&&nb){nb.disabled=false;const s=spOf(d.sp),L=+d.len,W=+d.kg;
 
 }}});
 document.addEventListener('change',e=>{const t=e.target;
