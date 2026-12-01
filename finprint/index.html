@@ -728,7 +728,7 @@ function fInbox(){const rs=mine().filter(r=>r.msgs.length).sort((a,b)=>(b.needs-
    <div class="msgs">${r.msgs.map(m=>`<div class="msg ${m.f=='staff'?'':'me'}"><small>${m.f=='staff'?'Shark team':'You'} · ${fmtD(m.t)}</small>${esc(m.x)}</div>`).join('')}</div>
    ${r.needs?`<div class="unit"><input class="inp" id="rep-${r.id}" placeholder="Reply…" aria-label="Reply"><button type="button" class="btn pri" data-a="freply" data-v="${r.id}">Send</button></div>`:''}</div>`}).join('')}
 function onboard(){return `<div style="padding-top:8px">${shark(SP[5],'swim')}
-  <h1 style="margin:10px 0 6px">You're invited</h1><p class="mute" style="margin-top:0">The shark conservation team asked you to join Finprint. Fishers and researchers use the same app: log the sharks you catch in a minute, even with no signal, and see what your reports help discover.</p>
+  <h1 style="margin:10px 0 6px">You're invited</h1><p class="mute" style="margin-top:0">The shark conservation team asked you to join Finprint. Fishers and researchers use the same app: log the sharks you see in a minute, even with no signal, and see what your reports help discover.</p>
   <div class="card"><label class="field"><span>Your name</span><input class="inp" id="ob-n" value="Tom Penrose"></label>
   <label class="field"><span>Email or mobile</span><input class="inp" id="ob-e" value="tom@example.com" inputmode="email"></label>
   <label class="field"><span>Home port</span><input class="inp" id="ob-p" value="Newlyn"></label>
@@ -989,7 +989,7 @@ function render(){
   if(S.fv=='report'&&S.draft&&S.draft.step==0&&D.onboarded){const d=S.draft;startGPS();const el=document.getElementById('pickmap');
     const m=mountMap(el,'pick',d.loc?viewFor(d.loc.lng,d.loc.lat,160):viewFor(-5.5,50.1,260),span=>(d.loc&&d.prec?ring(d.loc.lng,d.loc.lat,d.prec,'#D93025'):'')+(d.me?meDot(d.me.lng,d.me.lat,span):'')+(d.loc?pin(d.loc.lng,d.loc.lat,span):''),
       (lng,lat)=>{d.loc={lng,lat};if(d.gps=='idle'||d.gps=='wait')d.gps='hand';m.paint();document.getElementById('gpsmsg').textContent='Pin moved by hand.';const nb=document.getElementById('nextbtn');if(nb)nb.disabled=false});
-    el.insertAdjacentHTML('beforeend',`<span class="maptag"><i class="lg-me"></i>You are here <i class="lg-pin"></i>Catch · ${d.prec?d.prec+' km area':'exact pin'}</span>`)
+    el.insertAdjacentHTML('beforeend',`<span class="maptag"><i class="lg-me"></i>You are here <i class="lg-pin"></i>Sighting · ${d.prec?d.prec+' km area':'exact pin'}</span>`)
     if(GKEY&&navigator.onLine&&!S.gmFail){loadGMaps().then(()=>{const cur=document.getElementById('pickmap');if(cur===el&&S.draft===d&&d.step==0)mountGoogle(el,d)}).catch(()=>{})}}
 }
 
@@ -1005,11 +1005,11 @@ function mountGoogle(old,d){const el=old.cloneNode(false);old.replaceWith(el);el
   const map=new google.maps.Map(el,{center:{lat:c.lat,lng:c.lng},zoom:d.loc?(d.prec>=50?7:d.prec>=15?9:11):8,disableDefaultUI:true,zoomControl:true,gestureHandling:'greedy',clickableIcons:false,mapTypeId:'roadmap'});
   let me=null,pin=null,circ=null;
   const draw=()=>{if(d.me){me=me||new google.maps.Marker({map,clickable:false,zIndex:1,title:'You are here',icon:{path:google.maps.SymbolPath.CIRCLE,scale:8,fillColor:'#4285F4',fillOpacity:1,strokeColor:'#fff',strokeWeight:3}});me.setPosition({lat:d.me.lat,lng:d.me.lng})}
-    if(d.loc){pin=pin||new google.maps.Marker({map,zIndex:2,title:'Catch'});pin.setPosition({lat:d.loc.lat,lng:d.loc.lng});
+    if(d.loc){pin=pin||new google.maps.Marker({map,zIndex:2,title:'Sighting'});pin.setPosition({lat:d.loc.lat,lng:d.loc.lng});
       if(d.prec){circ=circ||new google.maps.Circle({map,clickable:false,strokeColor:'#D93025',strokeOpacity:.95,strokeWeight:2.5,fillColor:'#EA4335',fillOpacity:.18});circ.setCenter(pin.getPosition());circ.setRadius(d.prec*1000)}}};
   draw();
   map.addListener('click',e=>{d.loc={lat:+e.latLng.lat().toFixed(5),lng:+e.latLng.lng().toFixed(5)};if(d.gps=='idle'||d.gps=='wait')d.gps='hand';draw();const nb=document.getElementById('nextbtn');if(nb)nb.disabled=false});
-  el.insertAdjacentHTML('beforeend',`<span class="maptag"><i class="lg-me"></i>You are here <i class="lg-pin"></i>Catch · ${d.prec?d.prec+' km area':'exact pin'}</span>`)}
+  el.insertAdjacentHTML('beforeend',`<span class="maptag"><i class="lg-me"></i>You are here <i class="lg-pin"></i>Sighting · ${d.prec?d.prec+' km area':'exact pin'}</span>`)}
 function bindDrop(){const z=document.getElementById('dropzone');if(!z)return;z.ondragover=e=>{e.preventDefault();z.style.borderColor='var(--acc)'};z.ondragleave=()=>z.style.borderColor='';z.ondrop=e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f)readFile(f)}}
 function sync(){if(!S.online)return;const q=D.reports.filter(r=>r.st=='queued');if(!q.length)return;setTimeout(()=>{q.forEach(r=>{r.st='pending';r.sent=Date.now()});save();toast(`${plural(q.length,'saved report')} sent to the shark team`);render()},1400)}
 function fuzz(loc,km){const a=Math.random()*2*Math.PI,d=Math.sqrt(Math.random())*km*.9;return {lat:+(loc.lat+d*Math.sin(a)/111).toFixed(4),lng:+(loc.lng+d*Math.cos(a)/(111*Math.cos(loc.lat*Math.PI/180))).toFixed(4)}}
