@@ -573,25 +573,26 @@ function medal(tier,inner,lock){return pix(medalSVG(tier,inner),84,84,'','#0b223
 const MC={b:['#8a4f1f','#c2793a','#f0b27a','#ffe0bf'],s:['#5d6b74','#8d9aa3','#d3dde3','#ffffff'],g:['#8a5e00','#c58a00','#f6cd52','#fff2b8'],r:['#6e0839','#a90d5e','#f05aa6','#ffd0e7'],k:['#08594d','#0f8a78','#5fd3bd','#d4fff6']};
 const RIB={b:['#0e4a63','#4cc6d2'],s:['#0e4a63','#ffffff'],g:['#c8106f','#f6cd52'],r:['#26307a','#f05aa6'],k:['#0e4a63','#f6cd52']};
 function medalSVG(tier,inner){const C=MC[tier],R=RIB[tier],cx=50,cy=58,pt=(r,a)=>`${(cx+r*Math.cos(a)).toFixed(1)},${(cy+r*Math.sin(a)).toFixed(1)}`;
-  let star='';for(let i=0;i<40;i++){const a=i*Math.PI/20-Math.PI/2;star+=pt(i%2?34:38,a)+' '}
-  let beads='';for(let i=0;i<28;i++){const a=i*Math.PI/14;beads+=`<circle cx="${(cx+28*Math.cos(a)).toFixed(1)}" cy="${(cy+28*Math.sin(a)).toFixed(1)}" r="1.3" fill="${C[3]}"/>`}
-  let rays='';for(let i=0;i<16;i++){const a=i*Math.PI/8,w=Math.PI/32;rays+=`<path d="M${cx} ${cy} L${pt(24,a-w)} L${pt(24,a+w)}Z" fill="${C[3]}" opacity=".28"/>`}
+  let teeth='';const N=22;for(let i=0;i<N;i++){const a=i*2*Math.PI/N-Math.PI/2,w=Math.PI/N*.92;teeth+=`<path d="M${pt(27.5,a-w)} L${pt(19.5,a)} L${pt(27.5,a+w)}Z" fill="#fffdf6" stroke="${C[0]}" stroke-width=".6"/>`}
+  let rim='';for(let i=0;i<36;i++){const a=i*Math.PI/18;rim+=`<circle cx="${(cx+33*Math.cos(a)).toFixed(1)}" cy="${(cy+33*Math.sin(a)).toFixed(1)}" r=".9" fill="${C[3]}" opacity=".8"/>`}
   const fancy=tier=='g'||tier=='r';
-  return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="mg${tier}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C[3]}"/><stop offset=".45" stop-color="${C[2]}"/><stop offset="1" stop-color="${C[1]}"/></linearGradient><radialGradient id="mr${tier}" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="${C[2]}"/><stop offset="1" stop-color="${C[1]}"/></radialGradient></defs>
-  <path d="M26 0 H42 L56 30 H40Z" fill="${R[0]}"/><path d="M31 0 H36 L49 30 H45Z" fill="${R[1]}"/>
-  <path d="M74 0 H58 L44 30 H60Z" fill="${R[0]}"/><path d="M69 0 H64 L51 30 H55Z" fill="${R[1]}"/>
-  <rect x="38" y="24" width="24" height="9" rx="2" fill="${C[1]}"/><rect x="40" y="26" width="20" height="2" fill="${C[3]}" opacity=".6"/>
-  <polygon points="${star}" fill="${C[0]}"/>
-  <circle cx="${cx}" cy="${cy}" r="32" fill="url(#mg${tier})"/>
-  <circle cx="${cx}" cy="${cy}" r="30.5" fill="none" stroke="${C[0]}" stroke-width="1.2"/>${beads}
-  <circle cx="${cx}" cy="${cy}" r="25" fill="${C[0]}"/><circle cx="${cx}" cy="${cy}" r="24" fill="url(#mr${tier})"/>${rays}
-  <path d="M${cx-22} ${cy-6} A23 23 0 0 1 ${cx+6} ${cy-22}" stroke="#fff" stroke-width="2.5" fill="none" opacity=".55" stroke-linecap="round"/>
-  ${fancy?[[-14,22],[0,26],[14,22]].map(([dx,dy])=>`<path transform="translate(${cx+dx} ${cy+dy}) scale(.55)" d="M0 -7 L2 -2 L7 -2 L3 1 L4.5 6.5 L0 3.5 L-4.5 6.5 L-3 1 L-7 -2 L-2 -2Z" fill="${C[3]}" stroke="${C[0]}" stroke-width="1.5"/>`).join(''):''}
-  <g transform="translate(${cx} ${cy-1}) scale(.82) translate(-40 -46)">${inner}</g></svg>`}
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="mg${tier}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C[3]}"/><stop offset=".45" stop-color="${C[2]}"/><stop offset="1" stop-color="${C[1]}"/></linearGradient><linearGradient id="ms${tier}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fb4c4"/><stop offset="1" stop-color="#0b3a50"/></linearGradient></defs>
+  <path d="M27 0 H41 L53 24 H39Z" fill="${R[0]}"/><path d="M32 0 H36 L47 24 H43Z" fill="${R[1]}"/>
+  <path d="M73 0 H59 L47 24 H61Z" fill="${R[0]}"/><path d="M68 0 H64 L53 24 H57Z" fill="${R[1]}"/>
+  <path d="M30 28 C40 17 52 6 72 1 C66 11 65 20 69 28Z" fill="url(#mg${tier})" stroke="${C[0]}" stroke-width="1.6" stroke-linejoin="round"/><path d="M40 23 C47 16 55 10 64 6" stroke="#fff" stroke-width="1.4" fill="none" opacity=".6" stroke-linecap="round"/>
+  <circle cx="${cx}" cy="${cy}" r="37" fill="${C[0]}"/><circle cx="${cx}" cy="${cy}" r="35.5" fill="url(#mg${tier})"/>${rim}
+  <circle cx="${cx}" cy="${cy}" r="29" fill="${C[0]}"/><circle cx="${cx}" cy="${cy}" r="28" fill="#5b1f2a"/>
+  <circle cx="${cx}" cy="${cy}" r="21" fill="url(#ms${tier})"/>
+  <path d="M${cx-21} ${cy+8} q5 -3 10.5 0 t10.5 0 t10.5 0 t10.5 0 V${cy+21} H${cx-21}Z" fill="#fff" opacity=".14"/>
+  <path d="M${cx-19} ${cy+13} q5 -3 9.5 0 t9.5 0 t9.5 0 t9.5 0" stroke="#fff" stroke-width="1.3" fill="none" opacity=".45"/>
+  ${teeth}
+  <path d="M${cx-30} ${cy-14} A33 33 0 0 1 ${cx-6} ${cy-33}" stroke="#fff" stroke-width="2.2" fill="none" opacity=".55" stroke-linecap="round"/>
+  ${fancy?[[-16,30],[0,34],[16,30]].map(([dx,dy])=>`<path transform="translate(${cx+dx} ${cy+dy}) scale(.5)" d="M0 -7 L2 -2 L7 -2 L3 1 L4.5 6.5 L0 3.5 L-4.5 6.5 L-3 1 L-7 -2 L-2 -2Z" fill="${C[3]}" stroke="${C[0]}" stroke-width="1.5"/>`).join(''):''}
+  <g transform="translate(${cx} ${cy}) scale(.74) translate(-40 -46)">${inner}</g></svg>`}
 const miniShark=id=>`<path d="M14 62 q6 -4 12 0 t12 0 t12 0 t12 0 t12 0" stroke="#fff" stroke-width="2.5" fill="none" opacity=".8"/><svg x="6" y="22" width="68" height="36" viewBox="0 -14 240 120">${sharkSVG(spOf(id)).replace(/<svg[^>]*>/,'').replace('</svg>','')}</svg>`;
 const laurel=(c='#fff')=>{let l='';for(let i=0;i<6;i++){const d=105+i*20,r=d*Math.PI/180;for(const m of[1,-1]){const x=40+m*20*Math.cos(r),y=48+20*Math.sin(r),rot=m*(d+90-30*0);l+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="2.2" ry="4.6" transform="rotate(${(m>0?d-75:180-d+75).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="${c}" opacity=".9"/>`}}return l+`<path d="M${(40+20*Math.cos(1.83)).toFixed(1)} ${(48+20*Math.sin(1.83)).toFixed(1)} A20 20 0 0 1 ${(40+20*Math.cos(3.75)).toFixed(1)} ${(48+20*Math.sin(3.75)).toFixed(1)} M${(40-20*Math.cos(1.83)).toFixed(1)} ${(48+20*Math.sin(1.83)).toFixed(1)} A20 20 0 0 0 ${(40-20*Math.cos(3.75)).toFixed(1)} ${(48+20*Math.sin(3.75)).toFixed(1)}" stroke="${c}" stroke-width="1.2" fill="none" opacity=".8"/>`};
-const glyph=t=>`${laurel()}<text x="40" y="57" text-anchor="middle" font-family="monospace" font-weight="700" font-size="${String(t).length>1?24:30}" fill="#0b2230" opacity=".35">${t}</text><text x="40" y="55" text-anchor="middle" font-family="monospace" font-weight="700" font-size="${String(t).length>1?24:30}" fill="#fff">${t}</text>`;
-const trophy=`<path d="M26 30 H54 V39 C54 51 47 57 40 57 C33 57 26 51 26 39Z" fill="#fff"/><path d="M26 33 H19 C19 43 24 47 28 47 M54 33 H61 C61 43 56 47 52 47" stroke="#fff" stroke-width="3" fill="none"/><path d="M31 33 V41 C31 47 34 50 37 51" stroke="#0b2230" stroke-opacity=".25" stroke-width="3" fill="none"/><path d="M40 36 L42 40.5 L47 41 L43.2 44.2 L44.4 49 L40 46.4 L35.6 49 L36.8 44.2 L33 41 L38 40.5Z" fill="#0b2230" opacity=".3"/><rect x="37" y="57" width="6" height="4" fill="#fff"/><path d="M30 61 H50 L52 66 H28Z" fill="#fff"/><rect x="33" y="62.5" width="14" height="1.6" fill="#0b2230" opacity=".25"/>`;
+const glyph=t=>`<path d="M23 27 C31 25 49 25 57 27 C55 40 47 56 40 70 C33 56 25 40 23 27Z" fill="#fffdf6" stroke="#0b2230" stroke-opacity=".35" stroke-width="1.5"/><path d="M26 32 C30 38 34 50 38 60" stroke="#c9d6da" stroke-width="2" fill="none"/><path d="M22 30 l4 -2 l4 2 l4 -2 l4 2 l4 -2 l4 2 l4 -2 l4 2 l4 -2" stroke="#0b2230" stroke-opacity=".3" stroke-width="1.2" fill="none"/><text x="41" y="${String(t).length>1?50:52}" text-anchor="middle" font-family="monospace" font-weight="700" font-size="${String(t).length>1?16:20}" fill="#0b3a50">${t}</text>`;
+const trophy=`<path d="M34 30 C37 24 42 19 48 17 C46 22 46 26 47 30Z" fill="#fff"/><path d="M26 30 H54 V39 C54 51 47 57 40 57 C33 57 26 51 26 39Z" fill="#fff"/><path d="M26 33 H19 C19 43 24 47 28 47 M54 33 H61 C61 43 56 47 52 47" stroke="#fff" stroke-width="3" fill="none"/><path d="M31 33 V41 C31 47 34 50 37 51" stroke="#0b2230" stroke-opacity=".25" stroke-width="3" fill="none"/><path d="M40 36 L42 40.5 L47 41 L43.2 44.2 L44.4 49 L40 46.4 L35.6 49 L36.8 44.2 L33 41 L38 40.5Z" fill="#0b2230" opacity=".3"/><rect x="37" y="57" width="6" height="4" fill="#fff"/><path d="M30 61 H50 L52 66 H28Z" fill="#fff"/><rect x="33" y="62.5" width="14" height="1.6" fill="#0b2230" opacity=".25"/>`;
 
 /* ---------- map ---------- */
 const K=Math.cos(54.5*Math.PI/180);
@@ -683,7 +684,7 @@ function badges(uid){
   const kinds=Object.keys(cnt).filter(k=>k!='unknown').length,alive=rs.filter(r=>r.fate=='alive').length,rare=rs.filter(r=>spOf(r.sp).r=='rare').length,vr=rs.filter(r=>spOf(r.sp).r=='vrare').length,off=rs.filter(r=>r.off).length;
   const B=[
     {id:'collector',n:'Collector',d:'5 different species',got:kinds>=5,p:Math.min(kinds,5)+'/5',m:medal('s',glyph(kinds>=5?'5':kinds))},
-    {id:'offgrid',n:'Off the grid',d:'Log a shark with no signal',got:off>=1,p:Math.min(off,1)+'/1',m:medal('b',`<path d="M24 50 h32 l-5 7 h-22z" fill="#fff"/><path d="M40 50 V28 L54 46 H40" fill="#fff" opacity=".9"/><path d="M38 30 L28 46 H38" fill="#fff" opacity=".7"/><path d="M18 62 q5 -4 10 0 t10 0 t10 0 t10 0 t10 0" stroke="#fff" stroke-width="2.5" fill="none"/><g transform="translate(52 26)"><path d="M0 10 h3 v-3 h-3z M5 10 h3 v-6 h-3z M10 10 h3 v-9 h-3z" fill="#fff"/><path d="M-1 -1 L15 12" stroke="#0b2230" stroke-width="2.5"/><path d="M-1 -1 L15 12" stroke="#fff" stroke-width="1"/></g>`)},
+    {id:'offgrid',n:'Off the grid',d:'Log a shark with no signal',got:off>=1,p:Math.min(off,1)+'/1',m:medal('b',`<path d="M24 54 C30 46 38 30 52 24 C49 34 49 44 52 54Z" fill="#fff"/><path d="M14 56 q6 -5 12 0 t12 0 t12 0 t12 0 t12 0" stroke="#fff" stroke-width="3" fill="none"/><path d="M18 64 q6 -4 11 0 t11 0 t11 0 t11 0 t11 0" stroke="#fff" stroke-width="2" fill="none" opacity=".6"/><g transform="translate(54 24)"><path d="M0 10 h3 v-3 h-3z M5 10 h3 v-6 h-3z M10 10 h3 v-9 h-3z" fill="#fff"/><path d="M-1 -1 L15 12" stroke="#ef4444" stroke-width="2.5"/></g>`)},
     {id:'rare',n:'Rare trophy',d:'Log a rare species',got:rare>=1,p:Math.min(rare,1)+'/1',m:medal('g',trophy)},
     {id:'vrare',n:'Legend trophy',d:'Log a very rare species',got:vr>=1,p:Math.min(vr,1)+'/1',m:medal('r',trophy)},
     {id:'hero',n:'Data hero',d:'25 reports',got:rs.length>=25,p:Math.min(rs.length,25)+'/25',m:medal('g',glyph('25'))}];
