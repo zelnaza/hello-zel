@@ -781,8 +781,8 @@ function fReport(){
     <p class="hint" id="spnone" hidden>No shark matches that. Try another name, or pick Not sure.</p>
     <div class="spgrid">${[UNK,...spSorted()].map(s=>spCard(s,{pick:1,sel:d.sp==s.id})).join('')}</div>`}
   if(d.step==2){const s=spOf(d.sp),L=+d.len,W=+d.kg;ok=d.len!==''&&L>0&&d.sex&&d.fate;
-    const lw=s.len[1]&&L&&(L>s.len[1]*1.35||L<s.len[0]*.4)?`<span class="hint w">That is unusual for a ${esc(s.n.toLowerCase())}. Worth a double-check.</span>`:'';
-    const ww=s.kg[1]&&W&&(W>s.kg[1]*1.6||W<s.kg[0]*.25)?`<span class="hint w">That weight is unusual for this length. Kilograms, not pounds?</span>`:'';
+    const lw='';
+    const ww='';
     body=`
     <label class="field"><span>Length, nose to tail tip</span><div class="unit"><input class="inp" id="f-len" data-f="len" type="number" inputmode="decimal" min="0" value="${esc(d.len)}" placeholder="e.g. ${s.len[0]||60}"><b>cm</b></div>${s.len[1]?`<span class="hint">Typical ${esc(s.n.toLowerCase())}: ${s.len[0]}–${s.len[1]} cm</span>`:''}<span id="w-len">${lw}</span></label>
     <label class="field"><span>Weight</span><div class="unit"><input class="inp" id="f-kg" data-f="kg" type="number" inputmode="decimal" min="0" step="0.1" value="${esc(d.kg)}" placeholder="e.g. ${s.kg[0]||1.5}"><b>kg</b></div><span class="hint">Leave blank if you could not weigh it safely.</span><span id="w-kg">${ww}</span></label>
@@ -1053,8 +1053,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
 document.addEventListener('input',e=>{const t=e.target;if(t.id=='spq'){S.spq=t.value;spFilter();return}
   if(t.dataset.f&&S.draft){S.draft[t.dataset.f]=t.value;const d=S.draft,nb=document.getElementById('nextbtn');
     if(d.step==2&&nb){nb.disabled=!(d.len!==''&&+d.len>0&&d.sex&&d.fate);const s=spOf(d.sp),L=+d.len,W=+d.kg;
-      document.getElementById('w-len').innerHTML=s.len[1]&&L&&(L>s.len[1]*1.35||L<s.len[0]*.4)?`<span class="hint w">That is unusual for a ${esc(s.n.toLowerCase())}. Worth a double-check.</span>`:'';
-      document.getElementById('w-kg').innerHTML=s.kg[1]&&W&&(W>s.kg[1]*1.6||W<s.kg[0]*.25)?'<span class="hint w">That weight is unusual for this species. Kilograms, not pounds?</span>':''}}});
+
+}}});
 document.addEventListener('change',e=>{const t=e.target;
   if(t.id=='precsel'){A.prec(t.value);document.getElementById('precsel')?.focus();return}
   if(t.dataset.sf){const r=D.reports.find(q=>q.id==S.sel);if(!r)return;const k=t.dataset.sf,old=r[k];let v=t.value;
