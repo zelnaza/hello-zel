@@ -766,7 +766,7 @@ function spSheet(id){const s=spOf(id),c=CRED[id]||[],t=TIPS[id]||[],d=S.draft||{
    <h3 class="dh">How to tell</h3><div class="dcard"><ul class="tips">${t.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
    <h3 class="dh">Good to know</h3><div class="dcard"><p>${esc(s.fact)}</p>${s.prot?`<p class="hint w">${esc(s.prot)}</p>`:''}</div>
   </div>
-  ${inRep?`<div class="dfoot"><button type="button" class="big" data-a="ipick" data-v="${id}">${d.sp==id?'Selected ✓':'This is my shark'}</button></div>`:''}</div>`}
+  ${inRep?`<div class="dfoot"><button type="button" class="big" data-a="ipick" data-v="${id}">${d.sp==id?'Selected ✓':'Select shark'}</button></div>`:''}</div>`}
 const RORD={common:0,uncommon:1,rare:2,vrare:3};
 function spSorted(){const m=S.spsort||'common',a=[...SP];if(m=='az')a.sort((x,y)=>x.n.localeCompare(y.n));else a.sort((x,y)=>(m=='rare'?-1:1)*(RORD[x.r]-RORD[y.r])||x.n.localeCompare(y.n));return a}
 function spFilter(){const el=document.getElementById('spq');if(!el)return;const q=el.value.trim().toLowerCase();let n=0;document.querySelectorAll('.spgrid .sp').forEach(b=>{const show=!q||b.dataset.v=='unknown'||b.dataset.k.includes(q);b.hidden=!show;if(show&&b.dataset.v!='unknown')n++});const no=document.getElementById('spnone');if(no)no.hidden=!(q&&!n)}
