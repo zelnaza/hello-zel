@@ -422,6 +422,29 @@ p{font-size:var(--t-body)}
 .dfoot{position:sticky;bottom:0;padding:14px 20px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--card) 35%)}
 .dfoot .big{border-radius:999px!important;border:0!important;box-shadow:0 8px 20px rgb(18 127 140/.3)}
 body.noscroll{overflow:hidden}
+
+/* ===== soft boxes (replaces the bold outlined boxes) ===== */
+.card,.item,.logc,.kpi,.detail,.drop,.whenc,.msg,.note,.mapbox,.inp,.addph,.ph,.toast{border-radius:16px!important}
+.card,.item,.logc,.kpi,.detail,.drop,.whenc{border:1px solid var(--line)!important;box-shadow:0 1px 2px rgb(8 40 54/.05),0 4px 14px rgb(8 40 54/.06)!important}
+.qlist .item[aria-current=true]{border-color:var(--acc)!important;box-shadow:0 0 0 2px var(--acc)!important}
+.big{border:0!important;border-radius:999px!important;box-shadow:0 6px 16px rgb(18 127 140/.28)!important}
+.btn,.seg button,.pchips button,.chip,.roles,.roles button,.zoom button{border-radius:999px!important}
+.btn{border:1.5px solid var(--line)!important;box-shadow:none!important}
+.btn.pri{border-color:var(--sea)!important}.btn.ok{border-color:var(--ok)!important}.btn.badfill{border-color:#c0262d!important}
+.big:active,.btn:active{transform:scale(.97)}
+.whenc .chg{border-width:1.5px!important;box-shadow:none!important}
+.inp{border-width:1.5px}
+.lib{gap:12px}
+.lib .logc{position:relative;padding:8px;gap:0;overflow:hidden;border-radius:20px!important}
+.logc .art{background:var(--water);border:0;border-radius:14px;padding:10px 8px;overflow:hidden}
+.logc .art img:not(.px){border-radius:10px!important;margin:-10px -8px;width:calc(100% + 16px);max-width:none;aspect-ratio:2/1}
+.logc .lt{padding:10px 4px 4px;gap:4px}
+.logc .lt .chip{position:absolute;top:14px;left:14px;margin:0;background:var(--card);box-shadow:0 1px 4px rgb(0 0 0/.12);padding:2px 8px}
+.stage .zoomy{animation:laps 2.2s cubic-bezier(.45,.05,.35,1) both,wave 2.2s ease-in-out both}
+@keyframes wave{0%{translate:0 0;rotate:0deg}9%{translate:0 -16px;rotate:-6deg}18%{translate:0 0;rotate:5deg}27%{translate:0 16px;rotate:6deg}36%{translate:0 0;rotate:-5deg}46%{translate:0 -14px;rotate:-6deg}56%{translate:0 0;rotate:5deg}66%{translate:0 11px;rotate:5deg}76%{translate:0 -6px;rotate:-3deg}86%{translate:0 3px;rotate:2deg}100%{translate:0 0;rotate:0deg}}
+.stage .bub{position:absolute;bottom:-10px;width:8px;height:8px;border-radius:50%;border:2px solid color-mix(in srgb,var(--acc) 60%,transparent);animation:bub 2.4s ease-in both;opacity:0}
+@keyframes bub{0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-150px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.stage .zoomy{animation:none}.stage .bub{display:none}}
 </style>
 
 <header class="bar">
@@ -469,16 +492,16 @@ const spOf=id=>SP.find(s=>s.id==id)||UNK;
 const shade=(hex,f)=>{const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const m=f<0?0:255,k=Math.abs(f);r=Math.round(r+(m-r)*k);g=Math.round(g+(m-g)*k);b=Math.round(b+(m-b)*k);return '#'+((1<<24)|(r<<16)|(g<<8)|b).toString(16).slice(1)};
 let gid=0;
 const PXC=new Map();let pxn=0;
-function pix(svg,w,h,cls=''){const u=PXC.get(svg);if(u&&u.d)return `<img class="px ${cls}" src="${u.d}" alt="" aria-hidden="true">`;
+function pix(svg,w,h,cls='',ol=''){const u=PXC.get(svg);if(u&&u.d)return `<img class="px ${cls}" src="${u.d}" alt="" aria-hidden="true">`;
   if(u)return u.err?svg:svg.replace('<svg',`<svg data-pxk="${u.n}"`);
   const e={n:++pxn};PXC.set(svg,e);const img=new Image();
-  img.onload=()=>{try{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.drawImage(img,0,0,w,h);const d=x.getImageData(0,0,w,h);for(let i=3;i<d.data.length;i+=4)d.data[i]=d.data[i]>110?255:0;x.putImageData(d,0,0);e.d=c.toDataURL();
+  img.onload=()=>{try{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.drawImage(img,0,0,w,h);const d=x.getImageData(0,0,w,h);for(let i=3;i<d.data.length;i+=4)d.data[i]=d.data[i]>110?255:0;if(ol){const a=d.data,o=new Uint8ClampedArray(a),R=parseInt(ol.slice(1,3),16),G=parseInt(ol.slice(3,5),16),B=parseInt(ol.slice(5,7),16);for(let y=0;y<h;y++)for(let X=0;X<w;X++){const k=(y*w+X)*4;if(a[k+3])continue;const n=(X>0&&a[k-1])||(X<w-1&&a[k+7])||(y>0&&a[k-w*4+3])||(y<h-1&&a[k+w*4+3]);if(n){o[k]=R;o[k+1]=G;o[k+2]=B;o[k+3]=255}}d.data.set(o)}x.putImageData(d,0,0);e.d=c.toDataURL();
     document.querySelectorAll(`[data-pxk="${e.n}"]`).forEach(el=>{const cl=el.getAttribute('class')||'';el.outerHTML=`<img class="px ${cl}" src="${e.d}" alt="" aria-hidden="true">`})}catch(_){e.err=1}};
   img.onerror=()=>{e.err=1};
   const vb=(svg.match(/viewBox="([^"]+)"/)||[])[1]||'0 0 100 100',[, ,vw,vh]=vb.split(' ').map(Number);
   img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace('<svg',`<svg xmlns="http://www.w3.org/2000/svg" width="${vw*2}" height="${vh*2}"`).replace(/ class="[^"]*"/,''));
   return svg.replace('<svg',`<svg data-pxk="${e.n}"`)}
-const shark=(sp,cls='')=>pix(sharkSVG(sp,cls),sp.s?76:72,38,cls);
+const shark=(sp,cls='')=>sp.s?pix(sharkSVG(sp,cls),144,72,cls,'#0b2230'):pix(sharkSVG(sp,cls),96,48,cls);
 function sharkSVG(sp,cls=''){
   if(!sp.s) return `<svg class="${cls}" viewBox="0 -14 240 120" aria-hidden="true"><path d="M232 51 C224 36 205 37 170 37 C120 37 85 43 52 47 L40 40 L4 28 L26 51 L14 66 L52 53 C90 57 130 62 175 61 C205 60 226 56 232 51Z" fill="none" stroke="#7a8b94" stroke-width="5" stroke-dasharray="10 8"/><text x="128" y="66" text-anchor="middle" font-size="52" font-weight="700" fill="#127f8c" font-family="monospace">?</text></svg>`;
   const s=sp.s,id='g'+sp.id,D=s.d,cy=50,dk=shade(s.c,-.25),fn=shade(s.c,-.12),sn=s.sn;
@@ -742,7 +765,7 @@ function fDone(){const r=S.last;if(!r)return fHome();const s=spOf(r.sp),me=fishO
   const line=s.r=='vrare'?`A very rare find. Only ${yr} reported this year, so this record really matters.`:s.r=='rare'?`A rare find! Only ${yr} reported this year.`:s.r=='uncommon'?`Uncommon here. ${plural(yr,'report')} this year, including yours.`:s.r=='common'?`The most familiar sharks are the backbone of the data. ${yr} reported this year.`:'The team will identify it from your photos and let you know.';
   const STC=['var(--acc)','#f2c14e','#7fd8e0','#f2c14e','var(--acc)','#ffffff'];
   const stars=Array.from({length:16},(_,i)=>`<i class="st" style="--a:${i*22.5+(i%2?8:0)}deg;--d:${i%2?78:118}px;--c:${STC[i%STC.length]};--s:${i%3?14:20}px;--w:${(i%4)*40}ms" aria-hidden="true"><svg viewBox="0 0 10 10"><path d="M5 0 L6 4 L10 5 L6 6 L5 10 L4 6 L0 5 L4 4 Z"/></svg></i>`).join('');
-  return `<div class="done"><div class="stage">${shark(s,'zoomy')}<div class="burst">${stars}</div></div>
+  return `<div class="done"><div class="stage">${[12,24,38,55,68,80,90].map((x,i)=>`<i class="bub" style="left:${x}%;animation-delay:${(i*0.27).toFixed(2)}s"></i>`).join('')}${shark(s,'zoomy')}<div class="burst">${stars}</div></div>
    <span class="rar-big pop" style="background:${s.r?RCOL[s.r]:'var(--acc)'}">${s.r?RAR[s.r]:'Mystery shark'}</span>
    <h1>Thank you, ${esc(me.n.split(' ')[0])}!</h1>
    <p>${r.st=='queued'?'Saved on your phone. It will send itself when you are back in signal.':'Your report is with the shark team for a quick check.'}</p>
