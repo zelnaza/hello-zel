@@ -929,7 +929,7 @@ function render(){
   if(S.info&&((S.fv=='report'&&S.draft&&S.draft.step==1)||S.fv=='badges')){app.querySelector('.phone').insertAdjacentHTML('beforeend',spSheet(S.info));document.body.classList.add('noscroll');setTimeout(()=>app.querySelector('.dpage .xbtn')?.focus(),0)}else{S.info=null;document.body.classList.remove('noscroll')}
   if(S.fv=='live')mountLive('fisher');
   if(S.fv=='report'&&S.draft&&S.draft.step==0&&D.onboarded){const d=S.draft;startGPS();const el=document.getElementById('pickmap');
-    const m=mountMap(el,'pick',d.loc?viewFor(d.loc.lng,d.loc.lat,160):viewFor(-5.5,50.1,260),span=>(d.loc&&d.prec?ring(d.loc.lng,d.loc.lat,d.prec,'var(--acc)'):'')+(d.me?meDot(d.me.lng,d.me.lat,span):'')+(d.loc?pin(d.loc.lng,d.loc.lat,span):''),
+    const m=mountMap(el,'pick',d.loc?viewFor(d.loc.lng,d.loc.lat,160):viewFor(-5.5,50.1,260),span=>(d.loc&&d.prec?ring(d.loc.lng,d.loc.lat,d.prec,'#D93025'):'')+(d.me?meDot(d.me.lng,d.me.lat,span):'')+(d.loc?pin(d.loc.lng,d.loc.lat,span):''),
       (lng,lat)=>{d.loc={lng,lat};if(d.gps=='idle'||d.gps=='wait')d.gps='hand';m.paint();document.getElementById('gpsmsg').textContent='Pin moved by hand.';const nb=document.getElementById('nextbtn');if(nb)nb.disabled=false});
     el.insertAdjacentHTML('beforeend',`<span class="maptag"><i class="lg-me"></i>You are here <i class="lg-pin"></i>Catch · ${d.prec?d.prec+' km area':'exact pin'}</span>`)
     if(GKEY&&navigator.onLine&&!S.gmFail){loadGMaps().then(()=>{const cur=document.getElementById('pickmap');if(cur===el&&S.draft===d&&d.step==0)mountGoogle(el,d)}).catch(()=>{})}}
@@ -948,7 +948,7 @@ function mountGoogle(old,d){const el=old.cloneNode(false);old.replaceWith(el);el
   let me=null,pin=null,circ=null;
   const draw=()=>{if(d.me){me=me||new google.maps.Marker({map,clickable:false,zIndex:1,title:'You are here',icon:{path:google.maps.SymbolPath.CIRCLE,scale:8,fillColor:'#4285F4',fillOpacity:1,strokeColor:'#fff',strokeWeight:3}});me.setPosition({lat:d.me.lat,lng:d.me.lng})}
     if(d.loc){pin=pin||new google.maps.Marker({map,zIndex:2,title:'Catch'});pin.setPosition({lat:d.loc.lat,lng:d.loc.lng});
-      if(d.prec){circ=circ||new google.maps.Circle({map,clickable:false,strokeColor:'#127f8c',strokeOpacity:.9,strokeWeight:2,fillColor:'#127f8c',fillOpacity:.15});circ.setCenter(pin.getPosition());circ.setRadius(d.prec*1000)}}};
+      if(d.prec){circ=circ||new google.maps.Circle({map,clickable:false,strokeColor:'#D93025',strokeOpacity:.95,strokeWeight:2.5,fillColor:'#EA4335',fillOpacity:.18});circ.setCenter(pin.getPosition());circ.setRadius(d.prec*1000)}}};
   draw();
   map.addListener('click',e=>{d.loc={lat:+e.latLng.lat().toFixed(5),lng:+e.latLng.lng().toFixed(5)};if(d.gps=='idle'||d.gps=='wait')d.gps='hand';draw();const nb=document.getElementById('nextbtn');if(nb)nb.disabled=false});
   el.insertAdjacentHTML('beforeend',`<span class="maptag"><i class="lg-me"></i>You are here <i class="lg-pin"></i>Catch · ${d.prec?d.prec+' km area':'exact pin'}</span>`)}
@@ -964,8 +964,8 @@ const A={
   signal:()=>{S.online=!S.online;saveUI();render();sync()},
   reset:()=>{D=seedData();D.onboarded=true;S.draft=null;S.imp=null;S.fv='home';save();render();toast('Demo data reset')},
   join:()=>{const n=document.getElementById('ob-n').value.trim();if(n)FISH[0].n=n;const p=document.getElementById('ob-p').value.trim();if(p)FISH[0].port=p;D.onboarded=true;save();toast('Welcome aboard!');render()},
-  pick:v=>{S.draft.sp=v;render()},
-  info:v=>{S.info=v;render()},spsort:v=>{S.spsort=v;render()},infox:()=>{const v=S.info;S.info=null;render();document.querySelector(`.sp[data-v="${v}"]`)?.focus({preventScroll:true})},ipick:v=>{S.draft.sp=v;S.info=null;render();toast(spOf(v).n+' selected')},
+  pick:v=>{S.draft.sp=v;S.draft.step=2;render();scrollTo(0,0)},
+  info:v=>{S.info=v;render()},spsort:v=>{S.spsort=v;render()},infox:()=>{const v=S.info;S.info=null;render();document.querySelector(`.sp[data-v="${v}"]`)?.focus({preventScroll:true})},ipick:v=>{S.draft.sp=v;S.info=null;S.draft.step=2;render();scrollTo(0,0);toast(spOf(v).n+' selected')},
   set:(v,b)=>{S.draft[b.dataset.k]=v;render()},
   prec:v=>{S.draft.prec=+v;render()},
   next:()=>{S.draft.step++;render();scrollTo(0,0)},
