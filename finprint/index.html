@@ -837,7 +837,7 @@ function fBadges(){const{B,spB}=badges(ME),cnt={};mine().forEach(r=>cnt[r.sp]=(c
    <div class="btrack" tabindex="0" aria-label="Milestone badges, swipe to see more">${B.map((b,i)=>{const [a,t]=String(b.p).split('/').map(Number),pc=b.got?100:Math.round((a||0)/(t||1)*100);return `<article class="bcard${b.got?'':' lock'}" data-i="${i}"><div class="bmed">${b.m}</div><span class="bnum" aria-hidden="true">${i+1}</span><h3>${esc(b.n)}</h3><p>${esc(b.d)}</p>${b.got?`<span class="bdone">${ic('check')}Earned</span>`:`<div class="bprog" role="img" aria-label="${b.p} done"><i style="width:${pc}%"></i></div><small class="bp">${b.p}${b.got?'':' so far'}</small>`}<button type="button" class="bgo" data-a="bnext" data-v="${i}" aria-label="${i<B.length-1?'Next badge':'Back to the first badge'}">${b.got?ic('next'):ic('lock')}</button></article>`}).join('')}</div>
    <div class="bdots" aria-hidden="true">${B.map((b,i)=>`<i data-i="${i}"${i?'':' class="on"'}></i>`).join('')}</div>
    <p class="bnote">Every report earns something. Species badges go bronze, then silver at 5 and gold at 10.</p></section>
-  <h3 style="margin:24px 0 4px">Your sharks</h3><p class="hint" style="margin:0 0 12px">${got.length} of ${SP.length} found. Tap any shark to learn how to spot it.</p>
+  <h3 style="margin:24px 0 4px">Sharks spotted</h3><p class="hint" style="margin:0 0 12px">${got.length} of ${SP.length} found. Tap any shark to learn how to spot it.</p>
   <div class="spgrid">${[...got,...not].map(s=>{const b=spB.find(x=>x.n==s.n);return spCard(s,{lock:!cnt[s.id],n:cnt[s.id],meta:cnt[s.id]?b.d:'Not found yet'})}).join('')}</div>`}
 
 /* ---------- live data (all roles) ---------- */
