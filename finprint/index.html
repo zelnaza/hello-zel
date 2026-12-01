@@ -764,7 +764,7 @@ function spSheet(id){const s=spOf(id),c=CRED[id]||[],t=TIPS[id]||[],d=S.draft||{
    <div class="dmeta"><span>${ic('len')}${s.len[0]}–${s.len[1]} cm</span><span>${ic('kg')}${s.kg[0]}–${s.kg[1]} kg</span><span>${ic('iucn')}${esc(s.iucn)}</span></div>
    <div class="dtags">${al.map(a=>`<span>${esc(a[0].toUpperCase()+a.slice(1))}</span>`).join('')}<details class="dinfo"><summary aria-label="About this photo and status">i</summary><p>Photo: ${esc(c[0]||'')}, ${esc(c[1]||'')} · <a href="${esc(c[2]||'#')}" target="_blank" rel="noopener">Wikimedia Commons</a>. Status from the IUCN Red List.</p></details></div>
    <h3 class="dh">How to tell</h3><div class="dcard"><ul class="tips">${t.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
-   <h3 class="dh">Good to know</h3><div class="dcard"><p>${esc(s.fact)}</p>${s.prot?`<p class="hint w">${esc(s.prot)}</p>`:''}</div>
+   <h3 class="dh">Fun fact</h3><div class="dcard"><p>${esc(s.fact)}</p>${s.prot?`<p class="hint w">${esc(s.prot)}</p>`:''}</div>
   </div>
   ${inRep?`<div class="dfoot"><button type="button" class="big" data-a="ipick" data-v="${id}">${d.sp==id?'Selected ✓':'Select shark'}</button></div>`:''}</div>`}
 const RORD={common:0,uncommon:1,rare:2,vrare:3};
