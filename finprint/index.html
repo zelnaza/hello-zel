@@ -484,6 +484,7 @@ body.noscroll{overflow:hidden}
 .bstrip{padding-top:30px!important}
 .bstrip .badge{overflow:visible!important;padding-top:0!important}
 .bstrip .badge img.px{margin:-30px auto 6px!important;filter:drop-shadow(0 6px 6px rgb(8 40 54/.22))}
+.selw{position:relative}.selw select{width:100%;appearance:none;-webkit-appearance:none;padding:13px 44px 13px 14px;font:500 16px var(--f-ui);background:var(--card);color:var(--ink);border:1.5px solid var(--line);cursor:pointer}.selw select:focus-visible{outline:2px solid var(--acc);outline-offset:1px}.selw svg{position:absolute;right:14px;top:50%;width:20px;height:20px;margin-top:-10px;fill:none;stroke:var(--mute);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 </style>
 
 <header class="bar">
@@ -791,7 +792,7 @@ function fReport(){
     body=`
     <div class="field"><span>Date and time</span>${d.dtEdit?`<input class="inp" type="datetime-local" data-f="dt" id="f-dt" value="${esc(d.dt)}"><span class="hint">Time zone: ${esc(tzLabel(d.dt))}</span>`:`<div class="whenc"><div><b>Just now</b><span>${esc(new Date(d.dt).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}))}, ${fmtT(d.dt)} · ${esc(tzLabel(d.dt))}</span></div><button type="button" class="btn chg" data-a="dtedit">Change</button></div>`}</div>
     <div class="field"><span>Where</span><span class="hint" id="gpsmsg">${gpsMsg(d)}</span><div class="pmwrap"><div id="pickmap"></div>${d.me?'<button type="button" class="mepin" data-a="pinme"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2 V6 M12 18 V22 M2 12 H6 M18 12 H22"/></svg>Pin where I am</button>':''}</div></div>
-    <div class="field"><span>How precise do you want to be?</span><div class="pchips">${[0,5,10,15,20,30,50,100].map(k=>`<button type="button" data-a="prec" data-v="${k}" aria-pressed="${d.prec==k}">${k?k+' km':'Exact'}</button>`).join('')}</div>
+    <div class="field"><label for="precsel" style="font-weight:600">How precise do you want to be?</label><span class="hint" style="margin:0 0 6px">Choose how much of the area around your pin to share.</span><div class="selw"><select class="inp" id="precsel">${[0,5,10,15,20,30,50,100].map(k=>`<option value="${k}" ${d.prec==k?'selected':''}>${k?`Within ${k} km around the pin`:'Exact pin (staff only)'}</option>`).join('')}</select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></div>
     <span class="hint">${d.prec?`We only store a ${d.prec} km circle, and move its centre at random so it cannot be traced back to your spot.`:'Your exact pin is only visible to the conservation staff. Everyone else sees a 10 km area.'}</span></div>`}
   if(d.step==3){const unk=d.sp=='unknown';ok=!unk||d.photos.length>0;
     body=`
@@ -1055,6 +1056,7 @@ document.addEventListener('input',e=>{const t=e.target;if(t.id=='spq'){S.spq=t.v
       document.getElementById('w-len').innerHTML=s.len[1]&&L&&(L>s.len[1]*1.35||L<s.len[0]*.4)?`<span class="hint w">That is unusual for a ${esc(s.n.toLowerCase())}. Worth a double-check.</span>`:'';
       document.getElementById('w-kg').innerHTML=s.kg[1]&&W&&(W>s.kg[1]*1.6||W<s.kg[0]*.25)?'<span class="hint w">That weight is unusual for this species. Kilograms, not pounds?</span>':''}}});
 document.addEventListener('change',e=>{const t=e.target;
+  if(t.id=='precsel'){A.prec(t.value);document.getElementById('precsel')?.focus();return}
   if(t.dataset.sf){const r=D.reports.find(q=>q.id==S.sel);if(!r)return;const k=t.dataset.sf,old=r[k];let v=t.value;
     if(k=='len')v=+v;if(k=='kg')v=v===''?'':+v;if(k=='t')v=new Date(v).getTime();
     if(String(old)!==String(v)){const show=x=>k=='sp'?spOf(x).n:k=='t'?fmtD(x)+' '+fmtT(x):x===''?'blank':x;r.log.push(`${{sp:'Species',len:'Length',kg:'Weight',sex:'Sex',fate:'Outcome',t:'Date',notes:'Notes'}[k]}: ${show(old)} → ${show(v)} (${fmtD(Date.now())})`);r[k]=v;save();if(k!='notes')render()}}
