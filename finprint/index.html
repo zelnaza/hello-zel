@@ -485,6 +485,7 @@ body.noscroll{overflow:hidden}
 .bstrip .badge{overflow:visible!important;padding-top:0!important}
 .bstrip .badge img.px{margin:-30px auto 6px!important;filter:drop-shadow(0 6px 6px rgb(8 40 54/.22))}
 .selw{position:relative}.selw select{width:100%;appearance:none;-webkit-appearance:none;padding:13px 44px 13px 14px;font:500 16px var(--f-ui);background:var(--card);color:var(--ink);border:1.5px solid var(--line);cursor:pointer}.selw select:focus-visible{outline:2px solid var(--acc);outline-offset:1px}.selw svg{position:absolute;right:14px;top:50%;width:20px;height:20px;margin-top:-10px;fill:none;stroke:var(--mute);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.ulist{list-style:none;margin:0;padding:0;display:grid;gap:0}.ulist li{padding:12px 0;border-top:1px solid var(--line)}.ulist li:first-child{border-top:0;padding-top:0}.uh{display:flex;align-items:center;gap:8px;margin-bottom:4px}.uh time{font:500 var(--t-cap)/1 var(--f-ui);color:var(--mute)}.ulist b{display:block;font:600 16px/1.3 var(--f-ui)}.ulist p{margin:4px 0 0;font:400 var(--t-small)/1.45 var(--f-ui);color:var(--mute)}
 </style>
 
 <header class="bar">
@@ -841,6 +842,11 @@ function fBadges(){const{B,spB}=badges(ME),cnt={};mine().forEach(r=>cnt[r.sp]=(c
   <div class="spgrid">${[...got,...not].map(s=>{const b=spB.find(x=>x.n==s.n);return spCard(s,{lock:!cnt[s.id],n:cnt[s.id],meta:cnt[s.id]?b.d:'Not found yet'})}).join('')}</div>`}
 
 /* ---------- live data (all roles) ---------- */
+const UPDATES=[
+ {k:'Rare find',c:'rar-vrare',d:'28 Nov',t:'Angelshark spotted off Pembrokeshire',x:'Only the fourth angelshark reported in Welsh waters this year. Thank you to the crew who sent clear photos.'},
+ {k:'Milestone',c:'st-approved',d:'21 Nov',t:'500 sightings logged this year',x:'Fishers in Cornwall and Devon sent more than half of them. Every record helps map where sharks spend the winter.'},
+ {k:'Finding',c:'st-pending',d:'12 Nov',t:'Tope are arriving earlier each spring',x:'Five years of sightings show tope reaching the Bristol Channel about two weeks earlier than in 2020.'},
+ {k:'Heads up',c:'st-needs',d:'3 Nov',t:'Blue shark season is winding down',x:'Most blue sharks have moved offshore. Sightings closer to shore are still welcome.'}];
 function liveView(role){
   let rs=approved();const all=rs;if(S.liveSp!='all')rs=rs.filter(r=>r.sp==S.liveSp);
   const sp=new Set(all.map(r=>r.sp)),alive=rs.length?Math.round(rs.filter(r=>r.fate=='alive').length/rs.length*100):0,rare=rs.filter(r=>['rare','vrare'].includes(spOf(r.sp).r)).length;
@@ -848,6 +854,7 @@ function liveView(role){
   const staff=role=='staff',rows=rs.slice().sort((a,b)=>b.t-a.t);
   const who=r=>staff?esc(fishOf(r.by).n):r.by==ME&&role=='fisher'?'<b>You</b>':r.src=='import'?'Imported':'Fisher';
   return `<div class="kpis"><div class="kpi"><b>${rs.length}</b><span>approved reports</span></div><div class="kpi"><b>${S.liveSp=='all'?sp.size:1}</b><span>species</span></div><div class="kpi"><b>${rare}</b><span>rare finds</span></div></div>
+  ${staff?'':`<div class="card upd"><h3 style="margin-bottom:12px">Latest updates</h3><ul class="ulist">${UPDATES.map(u=>`<li><div class="uh"><span class="chip ${u.c}">${u.k}</span><time>${u.d}</time></div><b>${esc(u.t)}</b><p>${esc(u.x)}</p></li>`).join('')}</ul></div>`}
   <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h3>Where sharks were found</h3><select class="inp" style="width:auto" data-a2="livesp" aria-label="Filter species"><option value="all">All species</option>${SP.map(s=>`<option value="${s.id}" ${S.liveSp==s.id?'selected':''}>${esc(s.n)}</option>`).join('')}</select></div>
   <div id="livemap"></div>
   <div class="lgd">${Object.keys(RAR).map(k=>`<span style="color:${RCOL[k]}"><i></i><span style="color:var(--ink)">${RAR[k]}</span></span>`).join('')}</div>
