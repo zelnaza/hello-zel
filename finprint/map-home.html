@@ -505,6 +505,9 @@ body.noscroll{overflow:hidden}
 .mhq i{width:8px;height:8px;border-radius:50%;background:currentColor}
 .mhdock{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;flex-direction:column;align-items:center;pointer-events:none}
 .mhdock>*{pointer-events:auto}
+.mhtip{background:var(--card);color:var(--ink);font:600 13px system-ui,sans-serif;padding:7px 14px;border-radius:999px;box-shadow:0 4px 14px rgb(8 40 54/.18);margin-bottom:12px}
+.mhctaw{position:relative;display:flex;align-items:center}
+.mhclr{position:absolute;right:-18px;top:-10px;z-index:3;width:34px;height:34px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:700 20px/1 system-ui,sans-serif;display:grid;place-items:center;box-shadow:0 0 0 3px var(--card)}
 .mhcta{display:flex;align-items:center;gap:12px;border:0;background:var(--acc);color:#fff;border-radius:999px;padding:10px 26px 10px 10px;margin-bottom:-26px;position:relative;z-index:2;box-shadow:0 10px 24px rgb(18 127 140/.38),0 0 0 5px var(--card);text-align:left;transition:transform .15s}
 .mhcta:active{transform:scale(.97)}.mhcta:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
 .mhplus{width:48px;height:48px;border-radius:50%;background:#fff;color:var(--acc);display:grid;place-items:center;flex:none;animation:mhpulse 2.4s ease-out infinite}
@@ -774,7 +777,8 @@ function fHome(){
    </div>
    ${q.length?`<div class="mhq"><i></i>${plural(q.length,'report')} waiting for signal</div>`:''}
    <div class="mhdock">
-    <button type="button" class="mhcta" data-a="fv" data-v="report"><span class="mhplus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V19M5 12H19"/></svg></span><span class="mhct"><b>Add a sighting</b><small>Spotted a shark? Log it here</small></span></button>
+    ${S.hpin?'':'<span class="mhtip">Tap the map to drop a pin where you saw it</span>'}
+    <div class="mhctaw"><button type="button" class="mhcta" data-a="addhere"><span class="mhplus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V19M5 12H19"/></svg></span><span class="mhct"><b>${S.hpin?'Add a sighting here':'Add a sighting'}</b><small>${S.hpin?'Tap the map again to move the pin':'Spotted a shark? Log it here'}</small></span></button>${S.hpin?'<button type="button" class="mhclr" data-a="clrpin" aria-label="Remove the pin">×</button>':''}</div>
     <section class="mhsheet" aria-label="Your badges">
      <div class="mhgrab" aria-hidden="true"></div>
      <div class="mhrow"><h3>Your badges <span class="cnt">${got.length}</span></h3><button type="button" class="link" data-a="fv" data-v="badges">See all ›</button></div>
@@ -1065,7 +1069,8 @@ function render(){
   if(S.fv=='live')mountLive('fisher');
   if(S.fv=='home'&&D.onboarded){homeGPS();const el=document.getElementById('homemap');
     const mk=mine().filter(r=>r.loc&&r.sp);
-    const hm=mountMap(el,'home',S.here?homeV(S.here.lng,S.here.lat,110):homeV(-5.5,50.1,160),span=>mk.map(r=>{const[x,y]=PX(r.loc.lng,r.loc.lat),k=span/360,s=spOf(r.sp);return `<g transform="translate(${x} ${y}) scale(${k})"><circle r="7.5" fill="${s.r?RCOL[s.r]:'var(--mute)'}" stroke="#fff" stroke-width="2.5"/><path d="M-3.5 2.5 C-1.5 0 0 -3 3.5 -4 C2.8 -1 3 1 3.8 2.5Z" fill="#fff"/></g>`}).join('')+(S.here?meDot(S.here.lng,S.here.lat,span):''));
+    const hm=mountMap(el,'home',S.here?homeV(S.here.lng,S.here.lat,110):homeV(-5.5,50.1,160),span=>mk.map(r=>{const[x,y]=PX(r.loc.lng,r.loc.lat),k=span/360,s=spOf(r.sp);return `<g transform="translate(${x} ${y}) scale(${k})"><circle r="7.5" fill="${s.r?RCOL[s.r]:'var(--mute)'}" stroke="#fff" stroke-width="2.5"/><path d="M-3.5 2.5 C-1.5 0 0 -3 3.5 -4 C2.8 -1 3 1 3.8 2.5Z" fill="#fff"/></g>`}).join('')+(S.here?meDot(S.here.lng,S.here.lat,span):'')+(S.hpin?ring(S.hpin.lng,S.hpin.lat,10,'#D93025',.14)+pin(S.hpin.lng,S.hpin.lat,span,'#D93025'):''),
+      (lng,lat)=>{S.hpin={lng:+lng.toFixed(4),lat:+lat.toFixed(4)};render()});
     S.homeMap=hm;
     el.insertAdjacentHTML('beforeend',`<span class="maptag mhkey"><i class="lg-me"></i>You <i class="mhdot"></i>Your sightings</span>`)}
   if(S.fv=='report'&&S.draft&&S.draft.step==0&&D.onboarded){const d=S.draft;startGPS();const el=document.getElementById('pickmap');
@@ -1108,6 +1113,8 @@ const A={
   info:v=>{S.info=v;render()},bnext:v=>{const t=document.querySelector('.btrack'),c=t&&t.querySelectorAll('.bcard');if(!c)return;const n=c[(+v+1)%c.length];t.scrollTo({left:n.offsetLeft-(t.clientWidth-n.clientWidth)/2,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},spsort:v=>{S.spsort=v;render()},infox:()=>{const v=S.info;S.info=null;render();document.querySelector(`.sp[data-v="${v}"]`)?.focus({preventScroll:true})},ipick:v=>{S.draft.sp=v;S.info=null;S.draft.step=2;render();scrollTo(0,0);toast(spOf(v).n+' selected')},
   set:(v,b)=>{S.draft[b.dataset.k]=v;render()},
   prec:v=>{S.draft.prec=+v;render()},
+  addhere:()=>{const d=S.draft=newDraft();if(S.hpin){d.loc={...S.hpin};d.gps='hand';if(S.here)d.me={...S.here};mapViews.pick=viewFor(d.loc.lng,d.loc.lat,160)}S.hpin=null;S.fv='report';render();scrollTo(0,0)},
+  clrpin:()=>{S.hpin=null;render()},
   recentre:()=>{const g=S.here;if(!g){toast('Still finding you…');return}const v=mapViews.home;if(v)Object.assign(v,homeV(g.lng,g.lat,Math.min(v.s,110)));render()},
   next:()=>{S.draft.step++;render();scrollTo(0,0)},
   back:()=>{S.draft.step--;render();scrollTo(0,0)},
