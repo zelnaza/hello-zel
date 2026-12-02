@@ -486,6 +486,16 @@ body.noscroll{overflow:hidden}
 .bstrip .badge img.px{margin:-30px auto 6px!important;filter:drop-shadow(0 6px 6px rgb(8 40 54/.22))}
 .selw{position:relative}.selw select{width:100%;appearance:none;-webkit-appearance:none;padding:13px 44px 13px 14px;font:500 16px var(--f-ui);background:var(--card);color:var(--ink);border:1.5px solid var(--line);cursor:pointer}.selw select:focus-visible{outline:2px solid var(--acc);outline-offset:1px}.selw svg{position:absolute;right:14px;top:50%;width:20px;height:20px;margin-top:-10px;fill:none;stroke:var(--mute);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .ulist{list-style:none;margin:0;padding:0;display:grid;gap:0}.ulist li{padding:12px 0;border-top:1px solid var(--line)}.ulist li:first-child{border-top:0;padding-top:0}.uh{display:flex;align-items:center;gap:8px;margin-bottom:4px}.uh time{font:500 var(--t-cap)/1 var(--f-ui);color:var(--mute)}.ulist b{display:block;font:600 16px/1.3 var(--f-ui)}.ulist p{margin:4px 0 0;font:400 var(--t-small)/1.45 var(--f-ui);color:var(--mute)}
+
+/* ---------- whole-shark photos: no circle crop, full photo over a blurred copy of itself ---------- */
+.spimg.pf{position:relative;width:100%;max-width:none;aspect-ratio:4/3;border-radius:14px;margin:0 0 6px;background:#0b2230;box-shadow:0 3px 10px rgb(8 40 54/.18)}
+.spimg.pf::before{content:"";position:absolute;inset:-16px;background:var(--pbg) center/cover;filter:blur(14px) brightness(.75) saturate(1.1)}
+.spimg.pf img{position:relative;width:100%;height:100%;object-fit:contain!important;padding:0!important}
+.spgrid .sp .rp{z-index:2}
+.dhero{overflow:hidden;background:#0b2230}
+.dhero::before{content:"";position:absolute;inset:-20px;background:var(--pbg) center/cover;filter:blur(18px) brightness(.7)}
+.dhero img{position:relative;object-fit:contain!important}
+.dhero.nop::before{display:none}
 </style>
 
 <header class="bar">
@@ -752,14 +762,14 @@ function phHead(){if(S.fv=='home'||S.fv=='done')return '';
   return `<header class="phd${rp&&d.step==1?' lifted':S.fv=='badges'?' flat':''}">${rp?`<button type="button" class="backb" data-a="${d.step?'back':'cancel'}" aria-label="${d.step?'Back to the previous step':'Leave without saving'}">${ic('back')}</button>`:'<span class="phx"></span>'}<div class="pht"><h2>${t}</h2>${sub?`<small>${sub}</small>`:''}</div><span class="phx"></span></header>`}
 function spCard(s,o={}){const u=s.id=='unknown',lock=o.lock;
   return `<button type="button" class="sp${lock?' lock':''}" data-k="${esc([s.n,s.lat,...(s.al||[])].join(' ').toLowerCase())}" data-a="${u?'pick':'info'}" data-v="${s.id}" ${o.pick?`aria-pressed="${!!o.sel}"`:''} aria-label="${esc(s.n)}${u?'':lock?', not found yet, see details':', see details'}">
-   <span class="spimg">${u?shark(s):`<img src="img/${s.id}.jpg" alt="" loading="lazy" onerror="this.replaceWith(document.createRange().createContextualFragment(this.dataset.f||''))">`}</span>
+   <span class="spimg${u?'':' pf'}"${u?'':` style="--pbg:url(img/${s.id}.jpg)"`}>${u?shark(s):`<img src="img/${s.id}.jpg" alt="" loading="lazy" onerror="this.replaceWith(document.createRange().createContextualFragment(this.dataset.f||''))">`}</span>
    ${rPill(s)}${lock?`<span class="spk">${ic('lock')}</span>`:o.sel?`<span class="spk ok">${ic('check')}</span>`:o.n?`<span class="spn">×${o.n}</span>`:''}
    <b>${esc(s.n)}</b>${u?'<small class="unk">We\'ll ask you to take photos and we\'ll identify it for you.</small>':`<span class="spm">${o.meta?esc(o.meta):`${ic('len')}${s.len[0]}–${s.len[1]} cm`}</span>`}</button>`}
 function newDraft(){return {step:0,sp:null,len:'',kg:'',sex:'',fate:'',dt:localISO(Date.now()),loc:null,prec:10,photos:[],notes:'',gps:'idle'}}
 function spSheet(id){const s=spOf(id),c=CRED[id]||[],t=TIPS[id]||[],d=S.draft||{},inRep=S.fv=='report'&&S.draft,n=mine().filter(r=>r.sp==id).length;
   const al=(s.al||[]).filter(a=>a!=s.lat.toLowerCase()&&a.length>4&&!/mustelus|monkfish/.test(a)).slice(0,3);
   return `<div class="shade" data-a="infox"></div><div class="dpage" role="dialog" aria-modal="true" aria-labelledby="sh-t">
-  <div class="dhero"><img src="img/${id}.jpg" alt="Photo of a ${esc(s.n.toLowerCase())}" onerror="this.closest('.dhero').classList.add('nop')"><div class="dsk">${shark(s)}</div>
+  <div class="dhero" style="--pbg:url(img/${id}.jpg)"><img src="img/${id}.jpg" alt="Photo of a ${esc(s.n.toLowerCase())}" onerror="this.closest('.dhero').classList.add('nop')"><div class="dsk">${shark(s)}</div>
    <button type="button" class="dbtn xbtn" data-a="infox" aria-label="Back to the list">${ic('back')}</button>${n?`<span class="dcount">${ic('fin')}You've logged ${n}</span>`:S.fv=='badges'?`<span class="dcount">${ic('lock','l')}Not found yet</span>`:''}</div>
   <div class="dsheet">${rPill(s)}
    <h2 id="sh-t">${esc(s.n)}</h2><p class="dlat"><i>${esc(s.lat)}</i></p>
