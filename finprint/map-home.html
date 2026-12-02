@@ -740,10 +740,10 @@ function fisherShell(inner,tab){
   const me=fishOf(ME),h=new Date().getHours(),unread=mine().filter(r=>r.needs).length;
   return `<div class="fwrap"><div class="phone${S.fv=='home'&&D.onboarded?' onmap':''}">
    <section class="pbody">${phHead()}${inner}</section>${S.fv=='home'?'':''}
-   <nav class="fnav" aria-label="Main">${[['home','Map'],['badges','Awards'],['inbox','Messages'],['live','Data']].map(([k,l])=>`<button type="button" class="${k=='report'?'flog':''}" data-a="fv" data-v="${k}" ${tab==k?'aria-current="page"':''} ${k=='report'?'aria-label="Add a sighting"':''}>${tab==k&&k!='report'?'<svg class="fin" viewBox="0 0 22 12" aria-hidden="true"><path d="M1 12 C5 8 9 2 15 0 C14 5 15 9 21 12 Z"/></svg>':''}${k=='report'?'<span class="lg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5 V19 M5 12 H19"/></svg></span>':`<svg viewBox="0 0 24 24" aria-hidden="true">${icons[k]}</svg>`}<span class="lb">${l}</span>${k=='inbox'&&unread?`<em aria-label="${unread} new">${unread}</em>`:''}</button>`).join('')}</nav>
+   <nav class="fnav" aria-label="Main">${[['home','Map'],['badges','Badges'],['inbox','Messages'],['live','Data']].map(([k,l])=>`<button type="button" class="${k=='report'?'flog':''}" data-a="fv" data-v="${k}" ${tab==k?'aria-current="page"':''} ${k=='report'?'aria-label="Add a sighting"':''}>${tab==k&&k!='report'?'<svg class="fin" viewBox="0 0 22 12" aria-hidden="true"><path d="M1 12 C5 8 9 2 15 0 C14 5 15 9 21 12 Z"/></svg>':''}${k=='report'?'<span class="lg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5 V19 M5 12 H19"/></svg></span>':`<svg viewBox="0 0 24 24" aria-hidden="true">${icons[k]}</svg>`}<span class="lb">${l}</span>${k=='inbox'&&unread?`<em aria-label="${unread} new">${unread}</em>`:''}</button>`).join('')}</nav>
   </div>
   <aside class="aside"><h3>What this prototype shows</h3>
-   <p><b>Map first.</b> Home is a map centred on where you are, with your past sightings on it. The big "Add a sighting" button sits above a strip of your awards that you can swipe through.</p>
+   <p><b>Map first.</b> Home is a map centred on where you are, with your past sightings on it. The big "Add a sighting" button sits above a strip of your badges that you can swipe through.</p>
    <p><b>Works at sea.</b> GPS needs no signal. With no connection, a report waits on the phone and sends itself when signal returns.</p>
    <p><b>Fishers choose how precise.</b> An exact pin, or a circle from 5 to 100 km. The circle's centre is moved at random, so nobody can work back to the spot.</p>
    <p><b>Learn the sharks.</b> Pick from drawings, see rarity and a fact. “Not sure” asks for photos so staff can identify it.</p>
@@ -765,10 +765,10 @@ function fHome(){
    ${q.length?`<div class="mhq"><i></i>${plural(q.length,'report')} waiting for signal</div>`:''}
    <div class="mhdock">
     <button type="button" class="mhcta" data-a="fv" data-v="report"><span class="mhplus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V19M5 12H19"/></svg></span><span class="mhct"><b>Add a sighting</b><small>Spotted a shark? Log it here</small></span></button>
-    <section class="mhsheet" aria-label="Your awards">
+    <section class="mhsheet" aria-label="Your badges">
      <div class="mhgrab" aria-hidden="true"></div>
-     <div class="mhrow"><h3>Your awards <span class="cnt">${got.length}</span></h3><button type="button" class="link" data-a="fv" data-v="badges">See all ›</button></div>
-     <div class="mhaw" tabindex="0" aria-label="Your awards, scroll sideways to see more">${got.map(b=>`<button type="button" class="aw" data-a="fv" data-v="badges">${b.m}<b>${esc(b.n)}</b></button>`).join('')}${todo.map(b=>`<button type="button" class="aw lock" data-a="fv" data-v="badges" aria-label="${esc(b.n)}, not earned yet">${b.m}<b>${esc(b.n)}</b><span class="awl">${ic('lock')}</span></button>`).join('')}</div>
+     <div class="mhrow"><h3>Your badges <span class="cnt">${got.length}</span></h3><button type="button" class="link" data-a="fv" data-v="badges">See all ›</button></div>
+     <div class="mhaw" tabindex="0" aria-label="Your badges, scroll sideways to see more">${got.map(b=>`<button type="button" class="aw" data-a="fv" data-v="badges">${b.m}<b>${esc(b.n)}</b></button>`).join('')}${todo.map(b=>`<button type="button" class="aw lock" data-a="fv" data-v="badges" aria-label="${esc(b.n)}, not earned yet">${b.m}<b>${esc(b.n)}</b><span class="awl">${ic('lock')}</span></button>`).join('')}</div>
     </section>
    </div></div>`;
 }
